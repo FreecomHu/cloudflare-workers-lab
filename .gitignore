@@ -1,0 +1,10 @@
+node_modules/
+.npm-cache/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.log
+artifacts/
+.DS_Store

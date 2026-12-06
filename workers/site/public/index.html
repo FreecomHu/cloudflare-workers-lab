@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Yikang Hu's Cloudflare Workers learning lab: a small API, a static site, and automated deployments.">
+    <title>Workers Lab · Yikang Hu</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="page">
+      <header><a class="brand" href="/">YH<span> / Workers Lab</span></a><span class="tag">PIG-61</span></header>
+      <main id="main">
+        <p class="eyebrow">LEARN. BUILD. DEPLOY.</p>
+        <h1>Small projects.<br><span>Real progress.</span></h1>
+        <p class="intro">I'm Yikang Hu, a computer science student learning how web applications reach the world. This is my Cloudflare Workers practice site.</p>
+        <div class="links"><a class="button" href="https://github.com/FreecomHu/cloudflare-workers-lab">Explore the code <span aria-hidden="true">↗</span></a><a href="https://github.com/FreecomHu">GitHub profile <span aria-hidden="true">↗</span></a></div>
+        <section aria-labelledby="building"><h2 id="building">What this lab explores</h2><div class="cards">
+          <article><span class="number">01 / API</span><h3>A small beginning</h3><p>A Worker answers <code>GET /api/hello</code> with JSON. Configuration is read through environment bindings.</p></article>
+          <article><span class="number">02 / STATIC ASSETS</span><h3>A page on the edge</h3><p>This page uses plain HTML and CSS. Workers Static Assets serves the files directly from the public folder.</p></article>
+          <article><span class="number">03 / AUTOMATION</span><h3>From commit to deploy</h3><p>A GitHub Actions workflow tests the project and deploys these two dedicated Workers on a push to main.</p></article>
+        </div></section>
+        <section class="note" aria-labelledby="about"><h2 id="about">Learning by building</h2><p>I use Codex to support my coding and learning. This lab helps me practice local development, deployment, and checking that an application works after a change.</p></section>
+      </main>
+      <footer><span>Yikang Hu · Computer science student</span><span>Built with HTML, CSS & Cloudflare Workers</span></footer>
+    </div>
+  </body>
+</html>

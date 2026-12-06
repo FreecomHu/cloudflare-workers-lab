@@ -1,0 +1,22 @@
+{
+  "name": "freecomhu-cloudflare-workers-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Yikang Hu's isolated Cloudflare Workers learning lab for PIG-61.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "wrangler dev --config workers/api/wrangler.jsonc --ip 127.0.0.1 --port 8787",
+    "dev:site": "wrangler dev --config workers/site/wrangler.jsonc --ip 127.0.0.1 --port 8788",
+    "test": "node scripts/verify-local.mjs",
+    "check:live": "node scripts/verify-live.mjs",
+    "check:scope": "node scripts/check-scope.mjs",
+    "deploy:api": "wrangler deploy --config workers/api/wrangler.jsonc",
+    "deploy:site": "wrangler deploy --config workers/site/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}
