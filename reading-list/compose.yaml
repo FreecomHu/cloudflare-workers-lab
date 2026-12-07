@@ -1,0 +1,19 @@
+name: freecomhu-pig64
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pig64
+      POSTGRES_DB: pig64_reading
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .dev.vars}
+    ports:
+      - "127.0.0.1:55464:5432"
+    volumes:
+      - reading_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pig64 -d pig64_reading"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  reading_data:

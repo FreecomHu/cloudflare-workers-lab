@@ -1,0 +1,3 @@
+# Local fictional data only. Copy to .dev.vars and choose a local password.
+DATABASE_URL=postgresql://pig64:CHANGE_ME@127.0.0.1:55464/pig64_reading
+POSTGRES_PASSWORD=CHANGE_ME

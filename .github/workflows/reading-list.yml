@@ -1,0 +1,80 @@
+name: Verify and deploy reading list API
+on:
+  push:
+    branches: [main]
+    paths: ['reading-list/**', '.github/workflows/reading-list.yml']
+  pull_request:
+    paths: ['reading-list/**', '.github/workflows/reading-list.yml']
+defaults:
+  run:
+    working-directory: reading-list
+permissions:
+  contents: read
+concurrency:
+  group: pig64-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pig64
+          POSTGRES_PASSWORD: ci-only-fictional-data
+          POSTGRES_DB: pig64_reading
+        ports: ['55464:5432']
+        options: >-
+          --health-cmd "pg_isready -U pig64 -d pig64_reading"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://pig64:ci-only-fictional-data@127.0.0.1:55464/pig64_reading
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: reading-list/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run db:migrate
+      - run: npm run db:seed
+      - name: Test real Worker against Docker Postgres
+        shell: bash
+        run: |
+          npm run dev > worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill "$worker_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://127.0.0.1:8789/ >/dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then cat worker.log; exit 1; fi
+          npm test
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: reading-list/package-lock.json
+      - run: npm ci
+      - run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          HYPERDRIVE_ID: 0c309cb9b3024299bce4a2a70bb872d7
+          WRANGLER_SEND_METRICS: 'false'
+      - name: Verify deployed API
+        run: npm test
+        env:
+          API_BASE_URL: https://freecomhu-pig64-reading-list.freecomhyk.workers.dev
