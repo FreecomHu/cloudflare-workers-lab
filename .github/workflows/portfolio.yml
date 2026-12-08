@@ -36,6 +36,13 @@ jobs:
           command: deploy --config portfolio/wrangler.jsonc
       - name: Verify live deployment
         if: github.event_name == 'push'
-        run: node portfolio/verify.mjs
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if node portfolio/verify.mjs; then exit 0; fi
+            if [ "$attempt" -eq 6 ]; then exit 1; fi
+            echo "Deployment is still propagating; retrying in 10 seconds."
+            sleep 10
+          done
         env:
           PORTFOLIO_URL: ${{ steps.deploy.outputs.deployment-url }}
+
